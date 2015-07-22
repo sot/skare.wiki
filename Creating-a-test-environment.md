@@ -34,9 +34,17 @@ ln -s /proj/sot/ska/data/kadi ./
 ln -s /proj/sot/ska/data/cmd_states ./
 ```
 
-- Initial test on your machine
+- Install `mica` package
 ```
 source $prefix/bin/ska_envs.csh
+cd ~/git
+git clone git@github.com:sot/mica.git
+cd mica
+python setup.py install
+```
+
+- Initial test on your machine
+```
 which ipython  # should start with $prefix
 ipython --pylab
 
