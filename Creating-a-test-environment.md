@@ -21,7 +21,7 @@ make python_64
 ```
 This can take a little while, so find something else to do for a half hour or hour.  It might happen that some part of the install fails, if so contact Jean or Tom.
 
-- Make some links for data (doesn't need to be on `unagi` any more)
+- Make some links(doesn't need to be on `unagi` any more)
 ```
 cd $prefix/arch
 ln -s x86_64-linux_CentOS-5 x86_64-linux_CentOS-6
