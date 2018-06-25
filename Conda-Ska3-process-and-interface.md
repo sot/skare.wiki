@@ -19,10 +19,8 @@ on a CXC web server and could be accessed via a typical conda channel URL spec.
 We prefer to not put these on a public resource like conda-forge because some
 of the packages contain materials that might be sensitive.
 
-If a web-accessible URL for a private channel is not technically feasible, the
-next best alternative would be a web location that has all the necessary files
-which could be rsynced or scp'd to a local machine.  For instance
-in `http://asc.harvard.edu/mta/ASPECT/ska3-conda/`.
+The channel URL will be `http://cxc.cfa.harvard.edu/mta/ASPECT/ska3-conda`,
+corresponding to a file directory of `/proj/sot/ska/www/ASPECT/ska3-conda`.
 
 ## Install process for a clean Ska3 environment
 
