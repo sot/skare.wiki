@@ -60,6 +60,9 @@ conda create -n ska3 ska3-stable
 source activate ska3
 ```
 
+See also http://cxc.harvard.edu/mta/ASPECT/tool_doc/skare/conda.html for useful information
+about standalone Ska.  The `ska_sync` script is a good idea that needs work.
+
 ## Creating and maintaining conda package builds
 
 ### GitHub process
