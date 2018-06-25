@@ -26,17 +26,37 @@ corresponding to a file directory of `/proj/sot/ska/www/ASPECT/ska3-conda`.
 
 ### Ska infrastructure files and directories
 
-The conda packages part is easy and mostly defined, but what needs attention are
-the root Ska files.  In other words, the Ska3 Python environment and packages
-live in `$SKA_ARCH_OS = $SKA/arch/<OS_specific_tag`.  To really use Ska we also
-need stuff in `$SKA/data` and currently stuff in `$SKA/bin`.  Somehow these things
-need to get installed, details of which are TBD.  Currently it gets done via
-the `skare/install.py` script, mostly in the `cfg/template.cfg` file.
+To fully use Ska for standalone analysis we may need static package files and data files 
+in `$SKA/data`.  For a production
+environment we also need files in `$SKA/bin` and `$SKA/share`.  The latter is deprecated
+but will likely exist for some time.  At present there is also content in `$SKA/lib` 
+(perl packages that should be conda-installed) and `$SKA/include` (could be deprecated
+or moved).  
 
-### Ska3 Python and other stuff inside `$SKA_ARCH_OS`
-
-Once the SKA root files and directories are in place
-
+The current method for setting this up is via a `Makefile` (generated from `Makefile.in`)
+in the `skare` git repo.  For now we will stay with this infrastructure.  
+```
+cd ~/git/skare
+prefix=<ska_root_path>
+./configure --prefix=$prefix
+make anaconda64 basedirs
 ```
 
+### Ska3 Python and Perl packages
+
+First get into the Ska environment:
 ```
+source $prefix/bin/ska_envs.sh
+```
+
+Next there is a one-time step to add the ska-conda channel:
+```
+conda config --add channels http://cxc.cfa.harvard.edu/mta/ASPECT/ska-conda
+```
+
+Then install with:
+```
+conda install ska-flight  # or ska-stable, ska-matlab
+conda install ska-perl
+```
+
