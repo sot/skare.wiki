@@ -1,62 +1,141 @@
 # Conda Ska3 process and interface (DRAFT)
 
-Inspired by an initial implementation in https://github.com/jzuhone/ska-conda, this
-document provides a desired interface and outlines the process for maintaining and
-updating Ska3 packages.
+This document provides a desired interface and outlines the process for installing and maintaining Ska3 environments and the associated packages.  There are two key scenarios covered:
 
-This document is written from the perspective of installing a production Ska3
-environment on Linux and assumes installation of a fresh
-conda Python3 installation.  That means the Ska3 environment is the "base" env.
-Installing as a new env in an existing conda installation is another
-option and is perfectly good for analysis work on a standalone machine (Mac).
-(Indeed this is more convenient in respects because one can change Python
-env without fiddling with the PATH).
+- **Production** Ska3
+environment on Linux, assuming installation of a fresh conda Python3 base.  This
+assumes existence of a few package tarballs in `/proj/sot/ska/pkgs`.
+- **Standalone** Ska3 environment on Linux or MacOSX in an existing conda installation for
+analysis or test work. This option is generally more convenient
+because one can change Python environment (`source activate ...`) without fiddling 
+with the PATH.  It assumes that you already have a base conda Python3 environment
+in your path.
 
-## Install location and accessibility for conda builds
+## Install process for a Ska3 environment
 
-The desired end product is a private channel (e.g. `ska3-conda`) that is served
-on a CXC web server and could be accessed via a typical conda channel URL spec.
-We prefer to not put these on a public resource like conda-forge because some
-of the packages contain materials that might be sensitive.
+### Production
 
-The channel URL will be `http://cxc.cfa.harvard.edu/mta/ASPECT/ska3-conda`,
-corresponding to a file directory of `/proj/sot/ska/www/ASPECT/ska3-conda`.
-
-## Install process for a clean Ska3 environment
-
-### Ska infrastructure files and directories
-
-To fully use Ska for standalone analysis we may need static package files and data files 
+To use Ska for analysis and processing we may need static package files and data files 
 in `$SKA/data`.  For a production
-environment we also need files in `$SKA/bin` and `$SKA/share`.  The latter is deprecated
-but will likely exist for some time.  At present there is also content in `$SKA/lib` 
-(perl packages that should be conda-installed) and `$SKA/include` (could be deprecated
-or moved).  
+environment we also need files in `$SKA/bin` and `$SKA/share`. 
+At present there is also content in `$SKA/lib` 
+and `$SKA/include`.  Eventually, all of these except for `$SKA/data` should become unnecessary.
 
 The current method for setting this up is via a `Makefile` (generated from `Makefile.in`)
 in the `skare` git repo.  For now we will stay with this infrastructure.  
 ```
-cd ~/git/skare
+cd ~/git/skare3
+git checkout master
+git pull origin
 prefix=<ska_root_path>
 ./configure --prefix=$prefix
 make anaconda64 basedirs
+
+source ${prefix}/bin/ska_envs.sh
 ```
 
-### Ska3 Python and Perl packages
-
-First get into the Ska environment:
+Next there is a one-time step to add the ska3-conda channel URL:
 ```
-source $prefix/bin/ska_envs.sh
+conda config --add channels http://cxc.cfa.harvard.edu/mta/ASPECT/ska3-conda
 ```
 
-Next there is a one-time step to add the ska-conda channel:
+Now install Python and Perl packages:
 ```
-conda config --add channels http://cxc.cfa.harvard.edu/mta/ASPECT/ska-conda
-```
-
-Then install with:
-```
-conda install ska-flight  # or ska-stable, ska-matlab
-conda install ska-perl
+conda install ska3-flight
+conda install ska3-perl
+conda install starcheck
 ```
 
+### Standalone
+
+Start with a one-time step to add the ska3-conda channel URL:
+```
+conda config --add channels http://cxc.cfa.harvard.edu/mta/ASPECT/ska3-conda
+```
+
+Then create a new environment with the "stable" version of Python packages.  The stable branch is
+considered to be well-tested and functioning software, but not necessarily flight approved.  Other
+options are `ska3-flight` and `ska3-matlab`.
+```
+conda create -n ska3 ska3-stable
+source activate ska3
+```
+
+## Creating and maintaining conda package builds
+
+### GitHub process
+
+The first step in building a package is to have that package available on 
+GitHub with the desired release tagged with a version specifier like `3.5.2`
+or `3.5.2rc1` (for testing).
+If there has been an update, this must be approved by the relevant controlling
+authority, merged to master, and tagged on GitHub.
+
+### Building locally
+
+The underlying packages that comprise the ska3 environment are built using the
+`ska3_builder` package, which is available via the ska3-conda channel.  To build
+packages make a new conda environment (starting from a non-production base conda)::
+```
+# NOTE: for linux production builds do this as the "aca" user on "kadi" (TBR)
+conda create -n ska3-build ska3_builder
+conda install conda-build gitpython pyyaml
+# OR
+source activate ska3-build
+```
+
+Then set the output build directory and do the build:
+```
+export build_root=/proj/sot/ska3/conda-builds  # for production
+ska3_builder --build-root=${build_root} <package>
+```
+By default the latest tag (sorted by commit date, not tag date) is built.
+To build a specific tag, specify that with the `--tag=<tag>` option.
+
+In order to build all available packages at once, just omit the `<package>`:
+```
+ska3_builder --build-root=${build_root}
+```
+This will clone each repo if needed from GitHub or fetch updates, 
+check out at the desired tag, and build the package using the conda build recipe.
+
+The cloned repos are in `${build_root}/srcs` and the builds are in 
+`${build_root}/builds`.
+
+You can then install the new built package into a non-production environment
+using:
+```
+conda install -c file://${build_prefix}/builds <package>
+```
+Assuming you have built everything, then you can use the meta-package names
+shown earlier like `ska3-flight`.
+
+### Updating the `ska3-conda` channel
+
+The `ska3-conda` channel is a non-public channel that is served
+on the `icxc` web server and can be accessed via a typical conda channel URL spec.
+
+The channel URL is `https://icxc.cfa.harvard.edu/mta/ASPECT/ska3-conda` (TBR),
+corresponding to a file directory of `/proj/sot/ska/www/ASPECT/ska3-conda` (TBR).
+
+#### Linux
+
+For production linux builds, do the following (still as user `aca` on `kadi`):
+```
+# Get into ska3-builder environment if not already there
+
+rsync -av /proj/sot/ska3/conda-builds/builds/linux-64/ \
+          /proj/sot/ska/www/ASPECT/ska3-conda/linux-64/
+conda index /proj/sot/ska/www/ASPECT/ska3-conda/linux-64/
+```
+
+#### MacOSX
+
+For production MacOSX builds, do the following.  Ideally we will identify a way to do this on one particular machine.
+```
+# Get into ska3-builder environment if not already there
+
+rsync -av /proj/sot/ska3/conda-builds/builds/linux-64/ \
+          /proj/sot/ska/www/ASPECT/ska3-conda/linux-64/
+conda index /proj/sot/ska/www/ASPECT/ska3-conda/linux-64/
+```
