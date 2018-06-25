@@ -16,10 +16,9 @@ in your path.
 ### Production
 
 To use Ska for analysis and processing we may need static package files and data files 
-in `$SKA/data`.  For a production
-environment we also need files in `$SKA/bin` and `$SKA/share`. 
-At present there is also content in `$SKA/lib` 
-and `$SKA/include`.  Eventually, all of these except for `$SKA/data` should become unnecessary.
+in `$SKA/data`.  For a production environment we also need files in `$SKA/bin`, `$SKA/share`,
+`$SKA/lib` and `$SKA/include`.  Eventually, all of these except for `$SKA/data` should become 
+unnecessary.
 
 The current method for setting this up is via a `Makefile` (generated from `Makefile.in`)
 in the `skare` git repo.  For now we will stay with this infrastructure.  
@@ -86,7 +85,7 @@ source activate ska3-build
 
 Then set the output build directory and do the build:
 ```
-export build_root=/proj/sot/ska3/conda-builds  # for production
+export build_root=~/ska3-conda-builds  # ACA home dir for production, user home dir otherwise
 ska3_builder --build-root=${build_root} <package>
 ```
 By default the latest tag (sorted by commit date, not tag date) is built.
@@ -124,7 +123,7 @@ For production linux builds, do the following (still as user `aca` on `kadi`):
 ```
 # Get into ska3-builder environment if not already there
 
-rsync -av /proj/sot/ska3/conda-builds/builds/linux-64/ \
+rsync -av ${build_prefix}/builds/linux-64/ \
           /proj/sot/ska/www/ASPECT/ska3-conda/linux-64/
 conda index /proj/sot/ska/www/ASPECT/ska3-conda/linux-64/
 ```
@@ -135,7 +134,8 @@ For production MacOSX builds, do the following.  Ideally we will identify a way 
 ```
 # Get into ska3-builder environment if not already there
 
-rsync -av /proj/sot/ska3/conda-builds/builds/linux-64/ \
-          /proj/sot/ska/www/ASPECT/ska3-conda/linux-64/
-conda index /proj/sot/ska/www/ASPECT/ska3-conda/linux-64/
+rsync -av ${build_prefix}/builds/osx-64/ \
+          aca@kadi:/proj/sot/ska/www/ASPECT/ska3-conda/osx-64/
+ssh aca@kadi
+conda index /proj/sot/ska/www/ASPECT/ska3-conda/osx-64/
 ```
