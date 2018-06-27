@@ -86,9 +86,14 @@ conda install conda-build gitpython pyyaml git  # OR these can be dependencies o
 source activate ska3-build
 ```
 
-Then set the output build directory and do the build:
+First set the output build directory:
 ```
-export build_root=~/ska3-conda-builds  # ACA home dir for production, user home dir otherwise
+export build_root=/proj/sot/ska3/conda-builds  # As ACA for production
+ OR
+export build_root=~/ska3-conda-builds  # In user home dir
+```
+Then do the build:
+```
 ska3_builder --build-root=${build_root} <package>
 ```
 By default the latest tag (sorted by commit date, not tag date) is built.
@@ -142,3 +147,24 @@ rsync -av ${build_prefix}/builds/osx-64/ \
 ssh aca@kadi
 conda index /proj/sot/ska/www/ASPECT/ska3-conda/osx-64/
 ```
+
+## Package update process
+
+### GRETA syncing (if required)
+On the GRETA network, if there is no access to `icxc` then it will be necessary
+to sync the conda packages to a local repository.  Note that this syncs from the
+web-accessible directory (not the original build directories) in order to exactly
+replicate what happens using the normal `https://icxc` URL.
+```
+rsync -av aca@kadi:/proj/sot/ska/www/ASPECT/ska3-conda/ /proj/sot/ska3/conda-builds/
+```
+
+### Update
+Ideally, the actual update process should be very straightforward:
+```
+# Get into the relevant environment as a user with required permissions
+# (i.e. "aca" for production Ska3 environments, user otherwise)
+conda update ska3-flight  # or ska3-matlab or <package_name>
+```
+This is predicated on `conda` doing the expected update to bring the
+environment in sync with the updated `ska3-flight` meta-package.
