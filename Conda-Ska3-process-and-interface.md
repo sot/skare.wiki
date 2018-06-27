@@ -85,9 +85,15 @@ about standalone Ska.  The `ska_sync` script is a good idea that needs work.
 
 ## Creating and maintaining conda package builds
 
+### Package update, testing and control process
+
+Prior to making a release, the update needs to be developed, tested (which
+may including integration testing), reviewed and approved.  This process
+will be described in more detail elsewhere.
+
 ### GitHub process
 
-The first step in building a package is to have that package available on 
+The next step in building a package is to have that package available on 
 GitHub with the desired release tagged with a version specifier like `3.5.2`
 or `3.5.2rc1` (for testing).
 If there has been an update, this must be approved by the relevant controlling
