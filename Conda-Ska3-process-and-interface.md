@@ -13,7 +13,7 @@ in your path.
 
 ## Install process for a Ska3 environment
 
-### Production
+### Production (HEAD linux)
 
 To use Ska for analysis and processing we may need static package files and data files 
 in `$SKA/data`.  For a production environment we also need files in `$SKA/bin`, `$SKA/share`,
@@ -43,6 +43,26 @@ Now install Python and Perl packages:
 conda install ska3-flight
 conda install ska3-perl
 conda install starcheck
+```
+
+### Production (GRETA linux)
+
+GRETA does not have the network accessibility to build the entire base conda
+environment.  In this case the first step is to rsync an existing production
+environment from the corresponding HEAD installation:
+```
+Detailed steps to be specified.  Usual issues with out-of-arch files etc.
+```
+
+Assuming that GRETA does not have network access to `https://icxc.cfa.harvard.edu`
+then rsync the Ska packages and meta-packages:
+```
+mkdir -p /proj/sot/ska3/conda-builds
+rsync -av aca@kadi:/proj/sot/ska/www/ASPECT/ska3-conda/ /proj/sot/ska3/conda-builds/
+```
+Next there is a one-time step to add the ska3-conda channel file:
+```
+conda config --add channels file:///proj/sot/ska3/conda-builds/
 ```
 
 ### Standalone
