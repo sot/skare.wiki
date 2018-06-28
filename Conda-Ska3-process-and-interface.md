@@ -108,7 +108,7 @@ packages make a new conda environment (starting from a non-production base conda
 # NOTE: for linux production builds do this as the "aca" user on "kadi" (TBR)
 conda create -n ska3-build ska3_builder
 conda install conda-build gitpython pyyaml git # Or dependencies of ska3_builder?
-
+                                                 # Should at least match numpy and python versions of target systems 
 source activate ska3-build
 ```
 
